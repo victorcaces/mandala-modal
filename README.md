@@ -25,6 +25,21 @@ Es un instrumento de estudio con forma de *volvelle*, como las ruedas de papel c
 - **Color con fundamento:** asigna colores según el nombre de la nota, a partir del patrón de sinestesia de clase de altura descrito por Itoh et al. (2017). El contraste de texto es de al menos 7:1.
 - **Glosario en lenguaje simple:** cada concepto se explica primero con palabras comunes y después con el término técnico.
 
+## Versión imprimible (para recortar)
+
+📄 **Descarga:** [mandala-modal-imprimible.pdf](mandala-modal-imprimible.pdf) (2 páginas A4)
+
+[![Las dos piezas imprimibles: círculo de quintas y disco de los modos](imprimible-vista.jpg)](mandala-modal-imprimible.pdf)
+
+El mismo instrumento, en papel:
+
+1. **Pieza 1, círculo de quintas:** imprímela en papel grueso o cartulina.
+2. **Pieza 2, disco de los modos:** imprímela en lámina transparente (acetato) para impresora.
+3. Imprime ambas al **100 %**, sin «ajustar a la página», para que calcen.
+4. Recorta las dos piezas por la línea punteada.
+5. Perfora el centro de ambas y únelas con un remache o chinche mariposa, con el disco encima.
+6. Gira el disco: la ventana muestra la tónica y su relativa menor, y cada modo apunta a su armadura.
+
 ## Cómo se usa
 
 1. Elige la nota de partida (tónica) en el panel o con las flechas ↺ ↻.
@@ -36,7 +51,7 @@ También puedes arrastrar el disco para girarlo, o usar las flechas ← → del 
 ## Derechos
 
 © 2026 Víctor Caces Riquelme. Todos los derechos reservados.
-Puedes ver y usar la herramienta en línea. No está permitido copiar, modificar ni redistribuir el código, los textos ni el diseño sin autorización escrita del autor.
+Puedes ver y usar la herramienta en línea, e imprimir la versión para recortar para uso personal o en el aula. No está permitido vender la versión imprimible ni copiar, modificar ni redistribuir el código, los textos ni el diseño sin autorización escrita del autor.
 
 ## Material de terceros
 
