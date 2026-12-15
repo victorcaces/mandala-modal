@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="version" content="2.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mandala modal</title>
+<meta name="claude:search" content="Círculo de quintas en colores con un disco transparente giratorio encima, como una volvelle de papel con marco y divisiones de madera medieval. Se elige una tónica, el disco gira hasta mostrar en la ventana del disco negro solo la tónica y su relativa menor y cada nombre de modo gregoriano (jonio, dórico, frigio, lidio, mixolidio, eolio, locrio) apunta a su armadura en pentagrama. Las casillas usan colores de sinestesia por nombre de nota. Un panel lista, para cada modo, la armadura y las notas con la tónica escrita en sostenido y en bemol.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+/* VOICE: instrumento de estudio, preciso y sereno.
+   IDEA: volvelle de papel — círculo de quintas impreso + disco de acetato que gira sobre un remache.
+   PICTURE: el propio mandala, grande, con el disco que se arrastra o gira por botones.
+   COLOUR and TYPE: el arcoíris del círculo manda sobre fondo grafito/papel; Libre Franklin.
+   LAYOUT: instrumento a la izquierda (60%), panel de tónica y modos a la derecha; apilado en móvil. */
+:root{color-scheme:light dark;--bg:light-dark(#eceae6,#17181b);--ink:light-dark(#151515,#ecebe8);--mute:light-dark(#5b5b5b,#a3a29e);--card:light-dark(#fff,#222327);--line:light-dark(#d4d1cb,#37383d);--acc:light-dark(#d1202f,#ff5a63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;text-wrap:balance;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:clamp(14px,2vw,24px) max(4vw,16px) 0;max-width:1300px;margin:auto}
+.top h1{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+.guide{list-style:none;counter-reset:g;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
+.guide li{counter-increment:g;display:flex;align-items:center;gap:8px}
+.guide li::before{content:counter(g);width:24px;height:24px;flex:none;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;font-size:13px;display:grid;place-items:center}
+.guide i{font-style:normal;color:var(--mute)}
+.top p{margin:.4em 0 0;color:var(--mute);max-width:68ch}
+.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);padding:clamp(16px,3vw,32px) max(4vw,16px) 48px;max-width:1300px;margin:auto;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.desk{top:0;z-index:5;padding:6px 6px 2px;border-radius:0 0 18px 18px;margin:0 calc(-1*max(4vw,16px))}#mandala{max-width:min(100%,46vh)}.desk .hint{display:none}.desk .credit{font-size:11px;margin:4px 0 2px;padding-top:4px}}
+.desk{position:sticky;top:10px;background:radial-gradient(120% 90% at 30% 15%,#4b5158 0%,#2a2e33 55%,#17191c 100%);border-radius:18px;padding:clamp(8px,2vw,20px);box-shadow:0 1px 0 rgba(0,0,0,.04),0 18px 40px -18px rgba(0,0,0,.35)}
+#mandala{display:block;width:100%;max-width:calc(100vh - 110px);margin:0 auto;height:auto;aspect-ratio:1;touch-action:none;user-select:none}
+#disc{transform-box:view-box;transform-origin:0 0;cursor:grab;transition:transform .55s cubic-bezier(.3,.8,.3,1)}
+.kp{transform-box:fill-box;transform-origin:center;animation:kp 1.1s ease-in-out .6s 4}@keyframes kp{50%{transform:scale(1.45)}}
+#kl{opacity:0;transition:opacity .3s .45s}#kl.show{opacity:1}
+#fx path{animation:flash .9s ease-out forwards}@keyframes flash{from{opacity:.75}to{opacity:0}}
+#disc.drag{cursor:grabbing;transition:none}
+.hint{font-size:13px;color:#c3c7cc;text-align:center;margin:6px 0 2px}
+.credit{font-size:14px;color:#eceae6;text-align:center;margin:10px 0 4px;padding-top:10px;border-top:1px solid rgba(255,255,255,.14);overflow-wrap:anywhere}
+.credit a{color:#ff9a9a}
+</style>
+<header class="top">
+  <h1>Mandala modal</h1>
+  <ol class="guide">
+    <li>Elige la nota de partida <i>(tónica)</i></li>
+    <li>Mírala en la ventana con su pareja menor <i>(relativa menor)</i></li>
+    <li>Toca las teclas ▶ para escuchar</li>
+  </ol>
+</header>
+<main class="wrap">
+  <section class="desk" aria-label="Círculo de quintas con disco giratorio">
+    <svg id="mandala" viewBox="-106 -106 212 212" role="img" aria-label="Círculo de quintas con disco modal superpuesto">
+      <defs>
+        <filter id="grain" x="-106" y="-106" width="212" height="212" filterUnits="userSpaceOnUse">
+          <feTurbulence type="fractalNoise" baseFrequency="0.018 0.32" numOctaves="4" seed="11"/>
+          <feColorMatrix type="matrix" values="0 0 0 0 .13  0 0 0 0 .07  0 0 0 0 .03  1.6 0 0 0 -.45"/>
+        </filter>
+        <mask id="woodMask" maskUnits="userSpaceOnUse" x="-106" y="-106" width="212" height="212"></mask>
+        <radialGradient id="deskG" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="200"><stop offset="0" stop-color="#4b5158"/><stop offset=".55" stop-color="#2a2e33"/><stop offset="1" stop-color="#17191c"/></radialGradient>
+        <linearGradient id="keyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
+        <g id="kicon"><circle r="1.7" fill="rgba(0,0,0,.62)" stroke="#fff" stroke-width=".35"/><path d="M-.5,-.85L.95,0L-.5,.85Z" fill="#fff"/></g>
+        <radialGradient id="dome" cx=".32" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#000" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></radialGradient>
+        <radialGradient id="paper" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".75" stop-color="#f3f4f1"/><stop offset="1" stop-color="#e2e4df"/></radialGradient>
+        <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".32" stop-color="#fff" stop-opacity=".05"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".07"/></linearGradient>
+        <linearGradient id="bevel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".45"/><stop offset=".5" stop-color="#ffd9a0" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+        <filter id="lift" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="1.1" dy="1.8" stdDeviation="1.3" flood-color="#000" flood-opacity=".45"/></filter>
+        <filter id="table" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="2" dy="4" stdDeviation="3.2" flood-color="#000" flood-opacity=".55"/></filter>
+        <radialGradient id="iron" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#9a958c"/><stop offset=".45" stop-color="#4a4640"/><stop offset="1" stop-color="#16130f"/></radialGradient>
+        <path id="gclef" fill="#111" d="M434 2Q464 -103 464 -170Q464 -223 427.0 -257.0Q390 -291 337 -291Q287 -291 250.0 -261.5Q213 -232 213 -190Q213 -160 233.5 -133.5Q254 -107 283.5 -107.0Q313 -107 331.5 -128.5Q350 -150 350 -178Q350 -240 280 -240Q298 -268 338 -268Q353 -268 368.5 -263.5Q384 -259 401.0 -248.0Q418 -237 428.5 -213.5Q439 -190 439 -157Q439 -136 411 -6Q389 -12 356 -12Q259 -12 189.5 60.0Q120 132 120 232Q120 267 131.5 303.0Q143 339 157.5 366.5Q172 394 200.5 428.5Q229 463 248.5 483.5Q268 504 303 539Q280 621 280 689Q280 779 313.0 839.5Q346 900 379 900Q389 900 401.5 887.0Q414 874 426.0 851.0Q438 828 446.5 790.5Q455 753 455 710Q455 551 342 447L368 329Q384 332 397 332Q458 332 500.0 282.5Q542 233 542 162Q542 44 434 2ZM426 746Q426 801 394 801Q358 801 333.0 748.0Q308 695 308 630Q308 588 321 557Q359 580 392.5 639.5Q426 699 426 746ZM498 128Q498 183 466.0 216.0Q434 249 383 249L428 23Q498 52 498 128ZM407 17 361 247Q334 241 311.5 214.0Q289 187 289 158Q289 143 295.0 128.5Q301 114 309.5 104.0Q318 94 327.0 86.0Q336 78 342.0 74.5Q348 71 348 71L340 66Q307 75 277.5 106.0Q248 137 248 184Q248 231 277.5 270.5Q307 310 343 323L325 430Q168 299 168 177Q168 104 223.0 55.0Q278 6 348 6Q365 6 407 17Z"/></defs>
+      <g id="base" filter="url(#table)"></g>
+      <circle r="98" fill="url(#gloss)" pointer-events="none"/>
+      <mask id="voidMask" maskUnits="userSpaceOnUse" x="-106" y="-106" width="212" height="212"><g id="voidG"></g></mask>
+      <rect x="-106" y="-106" width="212" height="212" fill="url(#deskG)" mask="url(#voidMask)"/>
+      <g filter="url(#lift)"><g id="disc"></g></g>
+      <g id="kl" pointer-events="none"></g>
+      <g id="fx" pointer-events="none"></g>
+    </svg>
+    <p class="hint"><b>▶ Toca las teclas para escuchar</b> · arrastra el disco para girarlo</p>
+    <p class="credit">Mandala modal <b>v2.0</b> (10-12-2026) · Creado por <b>Víctor Caces Riquelme</b> · <a href="mailto:victorcaces@gmail.com">victorcaces@gmail.com</a></p>
+  </section>
+<style>
+.panel{display:grid;gap:18px}
+.more summary{cursor:pointer;font-weight:700;font-size:15px;min-height:44px;display:flex;align-items:center}.more[open] summary{margin-bottom:8px}
+.more .foot{margin-bottom:8px}
+.gloss{max-width:1300px;margin:0 auto;padding:0 max(4vw,16px) 56px}.gloss h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:14px}
+.gloss dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:0}
+.gloss dl>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.gloss dt{font-weight:700}.gloss dt span{font-weight:600;color:var(--acc)}.gloss dd{margin:4px 0 0;font-size:15px;color:var(--ink)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.box h2{font-size:17px;font-weight:600;margin-bottom:10px}
+.keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.keys button,.step button{font:600 16px "Libre Franklin",sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.keys button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.keys button:focus-visible,.step button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.khint{font-size:13px;color:var(--mute);margin:10px 0 0;line-height:1.45}
+.step{display:flex;gap:8px;margin-top:10px}.step button{flex:1;font-size:15px}
+.tonic{display:flex;align-items:baseline;gap:12px;margin:4px 0 12px}
+.tonic{flex-wrap:wrap}.chip{display:inline-block;padding:2px 12px 4px;border-radius:12px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}.tonic b{font-size:clamp(34px,9vw,44px);font-weight:800;line-height:1;white-space:nowrap}
+.tonic>span{color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}th:first-child{width:27%}
+th{font-size:13px;font-weight:600;color:var(--mute);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.m{font-weight:600;white-space:nowrap}
+.cell b{font-size:16px}.cell .p{display:block;color:var(--mute);font-size:13px}.cell .n{display:block;font-size:14px;margin-top:3px}
+.cell.best{background:light-dark(#eef7ee,#1d2b1f);border-radius:8px}.cell.th{color:var(--mute)}.cell.th>b{opacity:.55}.cell.th .n{display:none}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.tag.ok{background:light-dark(#2f7d38,#5fc16a);color:light-dark(#fff,#0c1a0d);border-color:transparent}.tag.th{border-style:dashed}
+.cap{caption-side:top;text-align:left;font-size:13px;color:var(--mute);padding:0 0 8px}
+.audio{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}
+.play{font:600 14px "Libre Franklin",sans-serif;min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;margin:6px 8px 4px 0}
+.play.big{font-size:15px;min-height:44px}.play[aria-pressed=true]{background:#d1202f;border-color:#d1202f;color:#fff}
+.play:focus-visible,.tempo button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tempo{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mute)}.tempo span{margin-right:4px}
+.tempo button{font:600 13px "Libre Franklin",sans-serif;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.tempo button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.astat{font-size:13px;color:var(--mute)}
+.sl{flex:none;width:8.2em;font-size:12px;color:var(--mute)}
+.sc td{padding-top:0;background:light-dark(#f6f6f3,#26272b)}.scl{padding:6px 2px}.scl>b{display:block;font-size:13px;margin-bottom:2px}
+.ln{display:flex;align-items:baseline;gap:6px;margin-top:2px}
+tr:has(+tr.sc)>td{border-bottom:0}.nn{display:flex;flex-wrap:nowrap;gap:6px;margin-top:1px;overflow-x:auto}.nn.rel i{color:var(--mute)}.nn i{font-style:normal;font-size:14px;white-space:nowrap;padding:1px 3px;border-radius:6px;border:1px solid transparent;transition:background .12s,transform .12s}
+.nn i.alt{color:#1f7a32;border-color:transparent;font-weight:800;text-decoration:underline 1.5px #1f9d3a;text-underline-offset:3px}
+.nn i.on{background:var(--ink);color:var(--bg);transform:translateY(-2px)}.nn i.alt.on{background:#1f9d3a;color:#fff;border-color:#1f9d3a;box-shadow:0 0 0 3px rgba(31,157,58,.3)}
+.legend{font-size:13px;color:var(--mute);margin:0 0 10px;line-height:1.9}
+.cell .tag{margin-left:6px;vertical-align:1px}
+.ch{display:inline-block;font-size:12px;font-weight:700;padding:0 6px;border-radius:6px;line-height:1.6;white-space:nowrap;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+.cell .p{line-height:1.9;color:var(--ink)}
+.stair{display:block;margin-top:6px;color:var(--ink);overflow:visible;width:100%;max-width:210px;height:auto}
+.off{display:block;font-size:12px;color:var(--mute);font-weight:400;margin-top:2px}
+.fix{display:block;font-size:13px;margin-top:4px}.fx{display:inline-block;font-weight:700;color:#1f7a32;border:1.5px solid #1f9d3a;border-radius:99px;padding:0 7px;margin:2px 3px 0 0;background:rgba(31,157,58,.10);white-space:nowrap}
+.ts{display:block;font-size:12px;letter-spacing:.06em;color:var(--mute)}.ts b{color:#d1202f}
+td small{display:block;color:var(--acc);font-size:13px}
+.notes{font-size:14px;letter-spacing:.02em}
+.foot{font-size:13px;color:var(--mute);margin:0}.foot a{color:inherit}
+@media(max-width:600px){.keys{gap:4px}.keys button{font-size:15px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack tr.sc td{padding-inline-start:0}.stack tr.sc td::before{display:none}}
+</style>
+  <aside class="panel">
+    <div class="box">
+      <h2>Tónica</h2>
+      <div class="keys" id="keys" role="group" aria-label="Elegir tónica"></div>
+      <p class="khint">→ una quinta arriba · ↓ un sostenido más</p>
+      <div class="step"><button id="ccw" aria-label="Girar antihorario">↺ cuarta (+♭)</button><button id="cw" aria-label="Girar horario">quinta (+♯) ↻</button></div>
+    </div>
+    <div class="box">
+      <div class="tonic"><b id="tname">C</b><span id="tsub">en la ventana</span></div>
+      <div class="audio">
+        <button type="button" id="relbtn" class="play big">▶ Relativa menor</button>
+        <div class="tempo" role="group" aria-label="Tempo"><span>Tempo</span><button type="button" data-t="0.62">Lento</button><button type="button" data-t="0.4">Medio</button><button type="button" data-t="0.24">Rápido</button></div>
+        <span id="astat" class="astat" aria-live="polite"></span>
+      </div>
+      <p class="legend"><span class="tag ok">recomendada</span> <span class="tag">real</span> <span class="tag th">teórica</span> (más de 7 signos)</p>
+      <table class="stack">
+        <caption class="cap">Cada fila suma un ♭ (lidio suma un ♯) · punteado = escala mayor · <b style="color:#1f9d3a">verde</b> = nota que cambia</caption>
+        <thead id="thead"></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <details class="more"><summary>Notas y fuentes</summary>
+    <p class="foot">Regla del disco: lidio +1 posición (horario); jonio 0; mixolidio −1; dórico −2; eolio −3; frigio −4; locrio −5. Cada casilla tiene una o dos grafías de tónica; el panel muestra ambas y destaca la de menos alteraciones. Una armadura de más de 7 alteraciones es teórica: el disco apunta a la armadura real y el panel indica la escritura alternativa con la armadura de la tonalidad homónima y alteraciones accidentales.</p>
+    <p class="foot">Colores: aproximación al patrón promedio de la sinestesia de clase de altura descrito por <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5736759/">Itoh et al. (2017)</a> (15 sinestésicos con oído absoluto, Japón): do rojo, re amarillo, mi verde, sol cian, la azul, si violeta, con saturación decreciente. El estudio no publica valores numéricos en el texto; fa no tiene color descrito en el texto del estudio; se le asignó naranjo por decisión de diseño, para distinguirlo de mi (verde). El color sigue al nombre de la tónica y es el mismo en mayor, menor y todos sus modos; ♯ más claro y ♭ más oscuro es una convención de diseño. Contraste de texto ≥ 7:1.</p>
+    <p class="foot">Sonido: Salamander Grand Piano V3, de Alexander Holm, licencia CC BY 3.0 (muestras recortadas y convertidas a mono). Cada escala se reproduce en forma ascendente y descendente; las escalas jonia y eolia concluyen con su tríada de tónica. Durante la reproducción se iluminan las notas, y en verde las que el modo modifica respecto de la escala mayor de la misma tónica.</p>
+    <p class="foot">Dos lecturas del mismo color: en las casillas, el color nombra la <b>tónica real</b> (do fijo: amarillo = D). En las etiquetas de modo, nombra el <b>grado de la escala mayor de origen</b> (do móvil: amarillo = II, re), por eso llevan siempre el número romano. Dórico «viene de re» porque en do mayor empieza en el 2º grado; en cualquier tonalidad es el II grado de su mayor de origen. En el disco los grados quedan en orden de quintas: fa, do, sol, re, la, mi, si. Esta segunda lectura es una convención pedagógica, no un dato del estudio citado.</p>
+    </details>
+  </aside>
+</main>
+<section class="gloss">
+  <details class="more"><summary>Glosario</summary>
+  <dl>
+    <div><dt>Nota inicial de la escala <span>(tónica)</span></dt><dd>Nota sobre la que se construye la escala y en la que esta concluye.</dd></div>
+    <div><dt>Escala</dt><dd>Sucesión ordenada de sonidos por grados conjuntos. En este mandala se presentan siete sonidos distintos y la repetición del primero a la octava.</dd></div>
+    <div><dt>Distancia entre notas vecinas <span>(tono y semitono)</span></dt><dd>El semitono es la menor distancia del sistema temperado; el tono equivale a dos semitonos. En las escaleras del panel, los semitonos se marcan en rojo.</dd></div>
+    <div><dt>Escala mayor <span>(modo jonio)</span></dt><dd>Sucesión de tono, tono, semitono, tono, tono, tono, semitono. Es la referencia con la que se comparan los demás modos.</dd></div>
+    <div><dt>Ordenamiento de tonos y semitonos <span>(modo)</span></dt><dd>Escala que toma las siete notas de una escala mayor a partir de uno de sus grados. Son siete: jonio, dórico, frigio, lidio, mixolidio, eolio y locrio.</dd></div>
+    <div><dt>Posición en la escala <span>(grado)</span></dt><dd>Número de orden de cada nota, expresado en números romanos (I a VII). El dórico se construye sobre el II grado de la escala mayor; por eso, en do mayor, comienza en re.</dd></div>
+    <div><dt>Signos que suben o bajan una nota <span>(alteraciones)</span></dt><dd>El sostenido (♯) eleva una nota un semitono y el bemol (♭) la desciende un semitono. En verde se indican las notas que el modo modifica respecto de la escala mayor de la misma tónica.</dd></div>
+    <div><dt>Alteraciones fijas al inicio del pentagrama <span>(armadura)</span></dt><dd>Conjunto de sostenidos o bemoles que rige toda la obra. Cada casilla del círculo muestra una.</dd></div>
+    <div><dt>Escala menor que comparte armadura <span>(relativa menor)</span></dt><dd>Escala menor natural (modo eolio) con la misma armadura que una escala mayor, una tercera menor por debajo. La relativa de do mayor es la menor.</dd></div>
+    <div><dt>Mismo sonido con distinto nombre <span>(enarmonía)</span></dt><dd>Dos nombres para una misma altura en el sistema temperado, como sol♯ y la♭.</dd></div>
+    <div><dt>Armadura de más de siete alteraciones <span>(armadura teórica)</span></dt><dd>Resulta de algunas combinaciones de tónica y modo. En la práctica se reemplaza por la escritura enarmónica o por la armadura de la tonalidad homónima con alteraciones accidentales.</dd></div>
+    <div><dt>Ordenamiento de las doce notas por quintas <span>(círculo de quintas)</span></dt><dd>Disposición en que cada posición dista una quinta justa de la siguiente; entre posiciones vecinas, la armadura cambia en una alteración.</dd></div>
+    <div><dt>Acorde de tónica <span>(tríada de tónica)</span></dt><dd>Superposición de los grados I, III y V. En este mandala se reproduce al final de las escalas jonia y eolia.</dd></div>
+    <div><dt>Escala absoluta y escala relativa <span>(do fijo y do móvil)</span></dt><dd>La absoluta nombra cada nota por su altura (do, re, mi… con sus alteraciones). La relativa nombra cada nota por su posición en la escala mayor de origen, sin alteraciones; el VII grado se nombra ti para distinguirlo del si absoluto.</dd></div>
+  </dl>
+  </details>
+</section>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const RMIN=34,RMAJ=52,RST=68,RBAND=84,ROUT=98,SP=1.45;
+const MAJ=['C','G','D','A','E','B|C♭','F♯|G♭','C♯|D♭','A♭','E♭','B♭','F'];
+const MIN=['Am','Em','Bm','F♯m','C♯m','G♯m|A♭m','D♯m|E♭m','A♯m|B♭m','Fm','Cm','Gm','Dm'];
+const SIGS=[[0],[1],[2],[3],[4],[5,-7],[6,-6],[7,-5],[-4],[-3],[-2],[-1]];
+// grado de la escala mayor de origen: [romano, letra en do mayor, sílaba]
+const DEG={LIDIO:['IV','F','fa'],JONIO:['I','C','do'],MIXOLIDIO:['V','G','sol'],DORIO:['II','D','re'],EOLIO:['VI','A','la'],FRIGIO:['III','E','mi'],LOCRIO:['VII','B','si']};
+const MODES=[['LIDIO','Lidio',1,'♯4'],['JONIO','Jonio',0,'mayor'],['MIXOLIDIO','Mixolidio',-1,'♭7'],['DORIO','Dórico',-2,'♭3 ♭7'],['EOLIO','Eolio',-3,'♭3 ♭6 ♭7'],['FRIGIO','Frigio',-4,'♭2 ♭3 ♭6 ♭7'],['LOCRIO','Locrio',-5,'♭2 ♭3 ♭5 ♭6 ♭7']];
+// tónicas: nombre y posición en quintas (C=0, G=1, F=-1…)
+const TON=[['F',-1],['C',0],['G',1],['D',2],['A',3],['E',4],['B',5],['F♯',6],['C♯',7],['G♯',8],['D♯',9],['A♯',10],['E♯',11],['B♯',12],['B♭',-2],['E♭',-3],['A♭',-4],['D♭',-5],['G♭',-6],['C♭',-7],['F♭',-8]];
+// enarmónicas agregadas al anillo de mayores (posición → nombre)
+const ENH={0:'B♯',4:'F♭',8:'G♯',9:'D♯',10:'A♯',11:'E♯'};
+const pol=(r,a)=>{a*=Math.PI/180;return[r*Math.sin(a),-r*Math.cos(a)]};
+const f=n=>n.toFixed(3);
+function sector(r1,r2,a1,a2){const[x1,y1]=pol(r2,a1),[x2,y2]=pol(r2,a2),[x3,y3]=pol(r1,a2),[x4,y4]=pol(r1,a1),L=((a2-a1)%360+360)%360>180?1:0;
+ return `M${f(x1)},${f(y1)}A${r2},${r2} 0 ${L} 1 ${f(x2)},${f(y2)}`+(r1>0?`L${f(x3)},${f(y3)}A${r1},${r1} 0 ${L} 0 ${f(x4)},${f(y4)}Z`:'L0,0Z')}
+const hsl=(h,s,l)=>`hsl(${h} ${s}% ${l}%)`;
+// ---- color sinestésico por NOMBRE de nota (patrón promedio de Itoh et al., 2017) ----
+// do rojo · re amarillo · mi verde · fa naranjo (decisión de diseño) · sol cian · la azul · si violeta; saturación decreciente
+const HUE={C:0,D:52,E:120,F:28,G:185,A:225,B:275},SAT={C:85,D:90,E:70,F:92,G:72,A:62,B:52};
+function lum(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),c=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));
+ const lin=v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4;return .2126*lin(c(0))+.7152*lin(c(8))+.0722*lin(c(4))}
+const LW=1,LK=.0056; // luminancia de #fff y de #111
+const ratio=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+// ♯ más claro, ♭ más oscuro (convención de diseño); luego se ajusta la luminosidad hasta contraste ≥ 7:1 (WCAG AAA)
+function col(name,minor){const L=name[0],a=name.includes('♯')?1:name.includes('♭')?-1:0,h=HUE[L],s=SAT[L];
+ let l=(minor?76:48)+a*10;const dark=ratio(lum(h,s,l),LW)>=ratio(lum(h,s,l),LK);
+ for(let i=0;i<60;i++){const Y=lum(h,s,l);if(ratio(Y,dark?LW:LK)>=7)break;l+=dark?-1:1}
+ return{bg:hsl(h,s,l),fg:dark?'#fff':'#111',cr:ratio(lum(h,s,l),dark?LW:LK)}}
+const T=(x,y,s,sz,o='')=>`<text x="${f(x)}" y="${f(y)}" font-size="${sz}" text-anchor="middle" dominant-baseline="central" ${o}>${s}</text>`;
+// pentagrama con armadura (path propio para ♯ y ♭: ubicación exacta)
+const SH=[8,5,9,6,3,7,4],FL=[4,7,3,6,2,5,1];
+function staff(cx,cy,n){const w=20,x0=cx-w/2,x1=cx+w/2,yb=cy+2*SP;let o='';
+ for(let i=0;i<5;i++)o+=`<line x1="${f(x0)}" y1="${f(yb-i*SP)}" x2="${f(x1)}" y2="${f(yb-i*SP)}" stroke="#111" stroke-width=".18"/>`;
+ o+=`<line x1="${f(x1)}" y1="${f(yb-4*SP)}" x2="${f(x1)}" y2="${f(yb)}" stroke="#111" stroke-width=".3"/>`;
+ o+=`<use href="#gclef" transform="translate(${f(x0+.4)} ${f(yb-.4*SP)}) scale(0.008410,-0.008410)"/>`;
+ const pos=n>0?SH:FL;
+ for(let i=0;i<Math.abs(n);i++){const x=x0+6.6+i*1.75,y=yb-pos[i]*SP/2,s=SP;
+  if(n>0)o+=`<path d="M${f(x-.22*s)},${f(y-1.3*s)}V${f(y+1.4*s)}M${f(x+.22*s)},${f(y-1.4*s)}V${f(y+1.3*s)}" stroke="#111" stroke-width=".13"/><path d="M${f(x-.6*s)},${f(y-.32*s)}L${f(x+.6*s)},${f(y-.62*s)}M${f(x-.6*s)},${f(y+.62*s)}L${f(x+.6*s)},${f(y+.32*s)}" stroke="#111" stroke-width=".32"/>`;
+  else o+=`<path d="M${f(x-.35*s)},${f(y-2.1*s)}V${f(y+.55*s)}C${f(x+.15*s)},${f(y+.2*s)} ${f(x+.75*s)},${f(y-.05*s)} ${f(x+.55*s)},${f(y-.45*s)}C${f(x+.4*s)},${f(y-.75*s)} ${f(x-.1*s)},${f(y-.6*s)} ${f(x-.35*s)},${f(y-.2*s)}" fill="none" stroke="#111" stroke-width=".22"/>`;}
+ return o}
+// ---- base ----
+let b=`<circle r="${ROUT}" fill="url(#paper)"/>`;
+let tx='';
+const cell=(r1,r2,a1,a2,c)=>`<path d="${sector(r1,r2,a1,a2)}" fill="${c.bg}" stroke="#1a1a1a" stroke-width=".35"/>`;
+const lab=(r,ang,s,sz,c,w=800)=>{const[x,y]=pol(r,ang);return T(x,y,s,sz,`font-weight="${w}" fill="${c.fg}"`)};
+for(let k=0;k<12;k++){const a1=k*30-15,a2=k*30+15,A=k*30;
+ // anillo de mayores: una o dos franjas, cada una con el color de su nombre
+ const nM=MAJ[k].includes('|')?MAJ[k].split('|'):ENH[k]?[MAJ[k],ENH[k]]:[MAJ[k]];
+ if(nM.length===1){const c=col(nM[0]);b+=cell(RMIN,RMAJ,a1,a2,c);tx+=lab((RMIN+RMAJ)/2,A,nM[0],7.5,c)}
+ else{const c0=col(nM[0]),c1=col(nM[1]),RS=(RMIN+RMAJ)/2;b+=cell(RS,RMAJ,a1,a2,c0)+cell(RMIN,RS,a1,a2,c1);
+  tx+=lab((RS+RMAJ)/2,A,nM[0],5.4,c0)+lab((RMIN+RS)/2,A,nM[1],5,c1)}
+ // disco de menores: color del nombre propio de cada menor
+ const nm=MIN[k].split('|');
+ if(nm.length===1){const c=col(nm[0],1);b+=`<path d="${sector(0,RMIN,a1,a2)}" fill="${c.bg}" stroke="#1a1a1a" stroke-width=".25"/>`;tx+=lab(23,A,nm[0],3.8,c,700)}
+ else{const c0=col(nm[0],1),c1=col(nm[1],1);b+=`<path d="${sector(22,RMIN,a1,a2)}" fill="${c0.bg}" stroke="#1a1a1a" stroke-width=".25"/><path d="${sector(0,22,a1,a2)}" fill="${c1.bg}" stroke="#1a1a1a" stroke-width=".25"/>`;
+  tx+=lab(28,A,nm[0],3.1,c0,700)+lab(15.8,A,nm[1],2.9,c1,700)}
+ // bisel: filo de luz exterior y sombra interior
+ b+=`<path d="${sector(RMAJ-1.2,RMAJ-.2,a1+.6,a2-.6)}" fill="rgba(255,255,255,.22)"/><path d="${sector(RMIN+.2,RMIN+1.1,a1+.6,a2-.6)}" fill="rgba(0,0,0,.15)"/>`;
+ const[sx,sy]=pol(RST,k*30),sg=SIGS[k];b+=sg.length>1?staff(sx,sy-5.4,sg[0])+staff(sx,sy+5.4,sg[1]):staff(sx,sy,sg[0]);}
+b+=`<circle r="${RMAJ}" fill="url(#dome)" pointer-events="none"/>`+tx;
+b+=`<circle r="${RBAND}" fill="none" stroke="#bbb" stroke-width=".15" stroke-dasharray="1 1"/>`;
+// ---- madera medieval: marco perimetral + subdivisiones ----
+const RF=104;let m=`<circle r="${RF}" fill="#fff"/><circle r="${ROUT}" fill="#000"/>`,div='',nails='';
+for(let k=0;k<12;k++){const a=k*30-15,[x1,y1]=pol(RMAJ-.6,a),[x2,y2]=pol(ROUT+.5,a);
+ m+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>`;
+ div+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#1f1108" stroke-width="2.25" stroke-linecap="round"/>`;
+ const[nx,ny]=pol((ROUT+RF)/2,a);nails+=`<circle cx="${f(nx)}" cy="${f(ny)}" r="1.15" fill="url(#iron)" stroke="#120a05" stroke-width=".25"/>`;}
+m+=`<circle r="${RMAJ}" fill="none" stroke="#fff" stroke-width="1.5"/>`;
+b+=`<g>${div}<circle r="${RMAJ}" fill="none" stroke="#1f1108" stroke-width="1.85"/></g>`;
+b+=`<g mask="url(#woodMask)"><rect x="-106" y="-106" width="212" height="212" fill="#4a2c15"/><rect x="-106" y="-106" width="212" height="212" filter="url(#grain)"/><circle r="${(ROUT+RF)/2}" fill="none" stroke="rgba(255,214,160,.18)" stroke-width="1.6"/><rect x="-106" y="-106" width="212" height="212" fill="url(#bevel)"/></g>`;
+b+=`<circle r="${RF}" fill="none" stroke="#1f1108" stroke-width=".7"/><circle r="${RF-1}" fill="none" stroke="rgba(255,214,160,.28)" stroke-width=".35"/><circle r="${ROUT}" fill="none" stroke="#1f1108" stroke-width=".7"/><circle r="${ROUT+.6}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width=".5"/>`+nails;
+document.getElementById('woodMask').innerHTML=m;
+document.getElementById('base').innerHTML=b;
+// ---- disco transparente ----
+let d=`<circle r="${ROUT}" fill="rgba(200,225,235,0)" stroke="#111" stroke-width=".3" stroke-dasharray="2 1.2"/>`;
+let vd=`<path d="${sector(0,RMAJ,15,345)}" fill="#fff"/>`;
+d+=`<path d="${sector(0,RMAJ,-15,15)}" fill="none" stroke="#24282d" stroke-width=".6"/>`;
+d+=`<path d="M-1.8,${-RMAJ-3.2}H1.8L0,${-RMAJ-1}Z" fill="#24282d"/>`;
+// rótulos radiales junto a la ventana: tónica (anillo exterior) y relativa menor (centro)
+// rótulos paralelos a los dos radios de la ventana, en espejo: uno se lee hacia el centro
+// y el otro desde el centro, ambos tocando el vértice; al girar, siempre queda uno legible
+{const lab=(E,side,r,t,anchor,rot)=>{const[px,py]=pol(r,E),tx=Math.cos(E*Math.PI/180),ty=Math.sin(E*Math.PI/180),x=px+side*2.3*tx,y=py+side*2.3*ty;
+  return `<text x="${f(x)}" y="${f(y)}" font-size="2.6" font-weight="700" fill="#fff" text-anchor="${anchor}" dominant-baseline="central" transform="rotate(${rot} ${f(x)} ${f(y)})">${t}</text>`};
+ // radio derecho (+15°): lectura hacia el vértice
+ d+=lab(15,1,(RMIN+RMAJ)/2,'TÓNICA','middle',105)+lab(15,1,3.5,'RELATIVA MENOR','end',105);
+ // radio izquierdo (−15°): lectura desde el vértice (espejo)
+ d+=lab(-15,-1,(RMIN+RMAJ)/2,'TÓNICA','middle',-105)+lab(-15,-1,3.5,'RELATIVA MENOR','start',-105)}
+MODES.forEach(([L,,o])=>{const a=o*30;d+=`<path data-mode="${o}" style="cursor:pointer" d="${sector(RBAND,ROUT,a-15,a+15)}" fill="${col(DEG[L][1]).bg}"/><path pointer-events="none" d="${sector(RBAND+.5,ROUT-.5,a-14.4,a+14.4)}" fill="url(#keyG)" stroke="rgba(255,255,255,.55)" stroke-width=".4"/>`;
+ const[ix,iy]=pol(87.6,a+11.5);d+=`<g pointer-events="none" transform="translate(${f(ix)} ${f(iy)}) rotate(${a})"><use href="#kicon" class="kp"/></g>`});
+{const os=MODES.map(m=>m[2]),mx=Math.max(...os)*30+15,mn=Math.min(...os)*30-15;vd+=`<path d="${sector(RBAND,ROUT,mx,mn+360)}" fill="#fff"/>`}
+const bounds=[...new Set(MODES.flatMap(m=>[m[2]*30-15,m[2]*30+15]))];
+bounds.forEach(a=>{const[x1,y1]=pol(RBAND,a),[x2,y2]=pol(ROUT,a);d+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#24282d" stroke-width="1" stroke-linecap="round"/>`});
+MODES.forEach(([L,,o,c])=>{const a=o*30,[x,y]=pol(93,a),[u,v]=pol(87.6,a),[t1,t2]=pol(RBAND-.2,a),[t3,t4]=pol(RBAND-2.6,a);
+ const[R,DL]=DEG[L],cc=col(DL);
+ d+=`<g data-mode="${o}" style="cursor:pointer" transform="rotate(${a})">${T(0,-93,`${L} · ${R}`,4.3,`font-weight="800" fill="${cc.fg}"`)}${T(0,-87.6,c,2.6,`font-weight="600" fill="${cc.fg}"`)}</g>`;
+ d+=`<line x1="${f(t1)}" y1="${f(t2)}" x2="${f(t3)}" y2="${f(t4)}" stroke="#24282d" stroke-width=".6"/>`});
+d+=`<circle r="${RBAND}" fill="none" stroke="#24282d" stroke-width=".25"/><circle r="1.6" fill="#fff" stroke="#111" stroke-width=".3"/><path d="M-4,0H4M0,-4V4" stroke="#111" stroke-width=".15"/>`;
+const disc=document.getElementById('disc');disc.innerHTML=d;
+const voidG=document.getElementById('voidG');voidG.innerHTML=vd;voidG.style.transformBox='view-box';voidG.style.transformOrigin='0 0';
+// el vacío usa exactamente el degradado del fondo del escritorio, recalculado en coordenadas del SVG
+const deskEl=document.querySelector('.desk'),svgEl=document.getElementById('mandala'),dg=document.getElementById('deskG');
+function syncDesk(){const D=deskEl.getBoundingClientRect(),S=svgEl.getBoundingClientRect();if(!S.width)return;const k=212/S.width;
+ const X=(D.left+.3*D.width-S.left)*k-106,Y=(D.top+.15*D.height-S.top)*k-106,rx=1.2*D.width*k,ry=.9*D.height*k;
+ dg.setAttribute('cx',f(X));dg.setAttribute('cy',f(Y));dg.setAttribute('r',f(rx));dg.setAttribute('gradientTransform',`translate(${f(X)} ${f(Y)}) scale(1 ${f(ry/rx)}) translate(${f(-X)} ${f(-Y)})`)}
+const deskRO=new ResizeObserver(syncDesk);deskRO.observe(deskEl);syncDesk();
+
+// ---- teoría: armaduras y notas ----
+const LET='FCGDAEB',ORD='CDEFGAB';
+const acc=n=>n>0?(n===2?'𝄪':'♯'.repeat(n)):n<0?(n===-2?'𝄫':'♭'.repeat(-n)):'';
+const accOf=(L,s)=>Math.floor((s+6-LET.indexOf(L))/7);
+const parentName=s=>{const i=((s%7)+7)%7,L='CGDAEBF'[i];return L+acc(accOf(L,s))};
+const sigTxt=s=>s===0?'sin alteraciones':s>0?`${s}♯`:`${-s}♭`;
+const nameOf=fifths=>{const L=LET[((fifths+1)%7+7)%7];return L+acc(accOf(L,fifths))};
+function scale(fifths,o){const s=fifths+o,L=LET[((fifths+1)%7+7)%7],st=ORD.indexOf(L);
+ return Array.from({length:7},(_,i)=>{const l=ORD[(st+i)%7];return l+acc(accOf(l,s))}).join(' ')}
+// escalera: peldaños de tono (T) y semitono (S, en rojo), como los dibujos originales
+const STEPS=[2,2,1,2,2,2,1],ROT={JONIO:0,DORIO:1,FRIGIO:2,LIDIO:3,MIXOLIDIO:4,EOLIO:5,LOCRIO:6};
+function stair(L){const st=STEPS.slice(ROT[L]).concat(STEPS.slice(0,ROT[L])),W=150,H=78,dx=(W-12)/7.6,u=(H-20)/12,x0=6,yb=H-5;
+ const cum=a=>a.reduce((r,n)=>(r.push(r[r.length-1]+n),r),[0]),hm=cum(st),hi=cum(STEPS);
+ const P=(h,i)=>[x0+i*dx,yb-h*u];
+ // escalera de la escala mayor de la tónica (referencia, punteada)
+ let ref='',o='',mk='';
+ hi.slice(0,7).forEach((h,i)=>{const[x,y]=P(h,i),[,y2]=P(hi[i+1],i+1);ref+=`M${f(x)},${f(y)}H${f(x+dx)}V${f(y2)}`});
+ o+=`<path d="${ref}" fill="none" stroke="#9aa0a6" stroke-width="1" stroke-dasharray="2 2"/>`;
+ // escalera del modo: semitonos en rojo
+ st.forEach((n,i)=>{const[x,y]=P(hm[i],i),[,y2]=P(hm[i+1],i+1);
+  o+=`<path d="M${f(x)},${f(y)}H${f(x+dx)}" stroke="currentColor" stroke-width="1.5"/><path d="M${f(x+dx)},${f(y)}V${f(y2)}" stroke="${n===1?'#d1202f':'currentColor'}" stroke-width="${n===1?2.6:1.5}"/>`;
+  if(n===1)o+=`<circle cx="${f(x+dx)}" cy="${f(y2)}" r="2.4" fill="none" stroke="#d1202f" stroke-width="1.1"/>`});
+ // corrección respecto de la escala mayor de la tónica: círculo verde + grado alterado
+ hm.slice(1,7).forEach((h,k)=>{const i=k+1,dlt=h-hi[i];if(!dlt)return;const[x,y]=P(h,i),cx=x+dx/2;
+  mk+=`<circle cx="${f(cx)}" cy="${f(y)}" r="4.2" fill="rgba(31,157,58,.15)" stroke="#1f9d3a" stroke-width="1.6"/><text x="${f(cx)}" y="${f(y-7.5)}" font-size="9" font-weight="700" fill="#1f9d3a" text-anchor="middle">${dlt<0?'♭':'♯'}${i+1}</text>`});
+ return `<svg class="stair" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-label="Escalera del modo comparada con la escala mayor">${o}${mk}</svg><span class="ts">${st.map(n=>n===1?'<b>S</b>':'T').join(' ')}</span>`}
+// notas como fichas: las corregidas desde la escala mayor van marcadas en verde
+const SOLF={C:'do',D:'re',E:'mi',F:'fa',G:'sol',A:'la',B:'si'},MOV=['do','re','mi','fa','sol','la','ti'];
+const abs=n=>SOLF[n[0]]+n.slice(1);
+function notesHTML(v,o){const M=scale(v,0).split(' '),X=scale(v,o).split(' '),L=MODES.find(m=>m[2]===o)[0],r=ROT[L];
+ const A8=[...X,X[0]],M8=[...M,M[0]];
+ return `<div class="ln"><span class="sl">Escala absoluta</span><span class="nn" data-k="${v}_${o}">${A8.map((x,i)=>`<i class="${x!==M8[i]?'alt':''}" data-i="${i}">${abs(x)}</i>`).join('')}</span></div>`+
+  `<div class="ln"><span class="sl">Escala relativa</span><span class="nn rel" data-k="${v}_${o}">${A8.map((x,i)=>`<i data-i="${i}">${MOV[(r+i)%7]}</i>`).join('')}</span></div>`}
+// segunda lectura de un caso teórico: armadura de la tonalidad homónima (mayor o menor) y alteraciones accidentales
+function altReading(v,o){const maj=o>=-1,base=maj?v:v-3;if(Math.abs(base)>7)return '';
+ const B=scale(v,maj?0:-3).split(' '),X=scale(v,o).split(' '),acc=X.filter((x,i)=>x!==B[i]);
+ return `<span class="p">Con la grafía ${nameOf(v)}: armadura de ${nameOf(v)} ${maj?'mayor':'menor'} (${sigTxt(base)})${acc.length?` y alteraciones accidentales ${acc.map(a=>`<span class="fx">${a}</span>`).join(' ')}`:''}.</span>`}
+// notas que cambian desde la escala mayor de la tónica hacia el modo
+function fixes(v,o){const M=scale(v,0).split(' '),X=scale(v,o).split(' '),ch=M.map((m,i)=>m!==X[i]?`<span class="fx">${m}→${X[i]}</span>`:'').filter(Boolean);
+ return ch.length?`<span class="fix">Desde ${chip(M[0])} mayor: ${ch.join(' ')}</span>`:`<span class="fix">Es la escala mayor de ${chip(M[0])}: sin correcciones</span>`}
+const chip=n=>{const c=col(n);return `<span class="ch" style="background:${c.bg};color:${c.fg}">${n}</span>`};
+const dchip=L=>{const[R,DL,syl]=DEG[L],c=col(DL);return `<span class="ch" style="background:${c.bg};color:${c.fg}" title="grado ${R} (${syl})">${R} · ${syl}</span>`};
+// ---- estado ----
+let cur=0,angle=0;
+const keys=document.getElementById('keys');
+keys.innerHTML=[...TON].sort((a,b)=>a[1]-b[1]).map(([n,v])=>`<button type="button" data-v="${v}" aria-pressed="false">${n}</button>`).join('');
+function setAngle(a,anim=true){angle=a;disc.classList.toggle('drag',!anim);disc.style.transform=`rotate(${a}deg)`;voidG.style.transition=anim?'transform .55s cubic-bezier(.3,.8,.3,1)':'none';voidG.style.transform=`rotate(${a}deg)`}
+function select(fifths,anim=true){cur=fifths;const pos=((fifths%12)+12)%12;
+ let target=pos*30;target=angle+((((target-angle)%360)+540)%360-180);setAngle(target,anim);render()}
+function drawKeys(){const pos=((cur%12)+12)%12,A=pos*30,k=pos;let o='';
+ const key=(r1,r2,ir,ia)=>{o+=`<path d="${sector(r1+.5,r2-.5,A-14.3,A+14.3)}" fill="url(#keyG)" stroke="rgba(255,255,255,.6)" stroke-width=".4"/>`;const[x,y]=pol(ir,ia);o+=`<g transform="translate(${f(x)} ${f(y)})"><use href="#kicon" class="kp"/></g>`};
+ const nM=MAJ[k].includes('|')||ENH[k]?2:1,RS=(RMIN+RMAJ)/2;
+ if(nM===1)key(RMIN,RMAJ,43,A+11);else{key(RS,RMAJ,(RS+RMAJ)/2,A+11);key(RMIN,RS,(RMIN+RS)/2,A+11)}
+ if(MIN[k].includes('|')){key(22,RMIN,28,A+11);key(3,22,9,A)}else key(3,RMIN,12,A);
+ const g=document.getElementById('kl');g.classList.remove('show');g.innerHTML=o;requestAnimationFrame(()=>requestAnimationFrame(()=>g.classList.add('show')))}
+function render(){
+ drawKeys();
+ if(typeof stopAll==='function'&&playing)stopAll();
+ {const rb=document.getElementById('relbtn');if(rb){rb.textContent=`▶ Relativa menor: ${nameOf(cur+3)}m (eolio)`;rb.dataset.label=rb.textContent}}
+ keys.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===cur));
+ const pos=((cur%12)+12)%12;
+ // todas las grafías de la casilla (de F♭ a B♯), de bemol a sostenido
+ const sp=TON.map(t=>t[1]).filter(v=>((v%12)+12)%12===pos).sort((a,b)=>a-b);
+ document.getElementById('tname').innerHTML=sp.map(v=>{const n=nameOf(v),c=col(n);return `<span class="chip" style="background:${c.bg};color:${c.fg}">${n}</span>`}).join(' ');
+ document.getElementById('tsub').textContent=`en la ventana · casilla ${pos} del círculo`;
+ document.getElementById('thead').innerHTML=`<tr><th>Modo</th>${sp.map(v=>`<th>Tónica ${nameOf(v)}</th>`).join('')}</tr>`;
+ const ORD=['JONIO','MIXOLIDIO','DORIO','EOLIO','FRIGIO','LOCRIO','LIDIO'];
+ document.getElementById('rows').innerHTML=ORD.map(K=>MODES.find(m=>m[0]===K)).map(([,n,o,c])=>{
+  const real=sp.filter(v=>Math.abs(v+o)<=7),min=Math.min(...real.map(v=>Math.abs(v+o)));
+  const L=MODES.find(m=>m[1]===n)[0];
+  const cells=sp.map(v=>{const s=v+o,th=Math.abs(s)>7,best=!th&&Math.abs(s)===min,lab=`${nameOf(v)} ${n.toLowerCase()}`;
+   const tag=th?'<span class="tag th">teórica</span>':best?'<span class="tag ok">recomendada</span>':'<span class="tag">real</span>';
+   return `<td class="cell ${th?'th':best?'best':''}" data-l="${nameOf(v)}"><b>${sigTxt(s)}</b>${sp.length>1?tag:''}<span class="p">${th?`Armadura teórica.`:`${chip(nameOf(v))} ${n.toLowerCase()} = ${dchip(L)} de ${chip(parentName(s))} mayor`}</span><span class="n">${th?'':`<button type="button" class="play" data-v="${v}" data-o="${o}" aria-label="Escuchar ${lab}">▶ Escuchar</button>`}</span><span class="n">${fixes(v,o)}</span>${th?altReading(v,o):''}</td>`}).join('');
+  const off=o===0?'punto de partida':o<0?`${-o}${-o>1?' posiciones':' posición'} ↺ · +${-o}♭`:`${o} posición ↻ · +${o}♯`;
+  const scl=sp.filter(v=>Math.abs(v+o)<=7).map(v=>`<div class="scl"><b>${nameOf(v)} ${n.toLowerCase()}</b>${notesHTML(v,o)}</div>`).join('');
+  return `<tr><td class="m" data-l="Modo">${n} ${dchip(L)}<small>${c}</small><span class="off">${off}</span>${stair(L)}</td>${cells}</tr><tr class="sc"><td colspan="${sp.length+1}" data-l="">${scl}</td></tr>`}).join('')}
+function renderOld(){
+ return;document.getElementById('rows').innerHTML=MODES.map(([,n,o,c])=>{const s=cur+o,th=Math.abs(s)>7;
+  const eq=th?(s>0?s-12:s+12):null;
+  return `<tr><td class="m" data-l="Modo">${n}<small>${c}</small></td><td class="s" data-l="Armadura">${sigTxt(s)}<br><span style="color:var(--mute);font-size:13px">de ${parentName(s)} mayor</span>${th?`<small>teórica → leer ${sigTxt(eq)} (${nameOf(cur+(s>0?-12:12))} ${n.toLowerCase()})</small>`:''}</td><td class="notes" data-l="Notas">${scale(cur,o)}</td></tr>`}).join('')}
+keys.addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.v)});
+const wrapF=v=>v>12?v-12:v<-8?v+12:v;
+document.getElementById('cw').onclick=()=>select(wrapF(cur+1));
+document.getElementById('ccw').onclick=()=>select(wrapF(cur-1));
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'){select(wrapF(cur+1));e.preventDefault()}if(e.key==='ArrowLeft'){select(wrapF(cur-1));e.preventDefault()}});
+// arrastre del disco
+const svg=document.getElementById('mandala');let drag=null;
+const ang=e=>{const r=svg.getBoundingClientRect();return Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))*180/Math.PI};
+disc.addEventListener('pointerdown',e=>{drag={a0:ang(e),start:angle,hit:hitAt(e),x:e.clientX,y:e.clientY};disc.setPointerCapture(e.pointerId);disc.classList.add('drag')});
+disc.addEventListener('pointermove',e=>{if(!drag)return;let da=ang(e)-drag.a0;da=((da+540)%360)-180;setAngle(drag.start+da,false)});
+const end=e=>{if(!drag)return;const tap=drag.hit&&drag.hit.v!==null&&e&&e.type==='pointerup'&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6;if(tap){flash(drag.hit.fx);play(drag.hit.v,drag.hit.o,null);drag=null;setAngle(angle,true);return}drag=null;const pos=((Math.round(angle/30)%12)+12)%12;
+ // conserva la grafía actual si cae en la misma posición; si no, usa la de menos alteraciones
+ let v=TON.map(t=>t[1]).filter(x=>((x%12)+12)%12===pos).sort((a,b)=>Math.abs(a)-Math.abs(b))[0];
+ if(((cur%12)+12)%12===pos)v=cur;
+ requestAnimationFrame(()=>select(v,true))};
+disc.addEventListener('pointerup',end);disc.addEventListener('pointercancel',end);
+// ---- piano (Salamander Grand Piano, A. Holm, CC BY 3.0): muestras cada tercera menor, afinación temperada ----
+const SMP={48:'C3',51:'Ds3',54:'Fs3',57:'A3',60:'C4',63:'Ds4',66:'Fs4',69:'A4',72:'C5',75:'Ds5',78:'Fs5'};
+let AC=null,BUF=null,loading=null,voices=[],timers=[],playing=null,tempo=.4;
+try{const t=parseFloat(localStorage.getItem('mandala-tempo'));if(t)tempo=t}catch(e){}
+const tempoBox=document.querySelector('.tempo');
+const markTempo=()=>tempoBox.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===tempo));markTempo();
+tempoBox.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tempo=+b.dataset.t;markTempo();try{localStorage.setItem('mandala-tempo',tempo)}catch(e){}});
+const astat=document.getElementById('astat');
+function ensureAC(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
+function loadPiano(){if(BUF)return Promise.resolve();if(loading)return loading;if(!ensureAC())return Promise.reject();
+ loading=Promise.all(Object.entries(SMP).map(([m,n])=>fetch(`piano/${n}.mp3`).then(r=>{if(!r.ok)throw new Error(n);return r.arrayBuffer()}).then(a=>AC.decodeAudioData(a)).then(b=>[+m,b])))
+  .then(list=>{BUF=Object.fromEntries(list);astat.textContent=''}).catch(()=>{astat.textContent='No se pudo cargar el piano';loading=null;throw new Error('load')});return loading}
+function note(m,t,dur,vel=.8){const keys=Object.keys(BUF).map(Number),k=keys.reduce((a,b)=>Math.abs(b-m)<Math.abs(a-m)?b:a);
+ const src=AC.createBufferSource(),g=AC.createGain();src.buffer=BUF[k];src.playbackRate.value=2**((m-k)/12);
+ g.gain.setValueAtTime(vel,t);g.gain.setValueAtTime(vel,t+dur);g.gain.exponentialRampToValueAtTime(.001,t+dur+.5);
+ src.connect(g).connect(AC.destination);src.start(t);src.stop(t+dur+.6);voices.push(src)}
+function stopAll(){voices.forEach(v=>{try{v.stop()}catch(e){}});voices=[];timers.forEach(clearTimeout);timers=[];
+ document.querySelectorAll('.nn i.on').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.play[aria-pressed=true]').forEach(b=>{b.setAttribute('aria-pressed','false');b.textContent=b.dataset.label||'▶ Escuchar'});playing=null}
+const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const pcOf=n=>{let p=SEMI[n[0]];for(const c of n.slice(1))p+=c==='♯'?1:c==='♭'?-1:c==='𝄪'?2:c==='𝄫'?-2:0;return((p%12)+12)%12};
+// toca: subida, bajada y acorde de tónica del modo (1-3-5-8); las notas en pantalla se encienden al sonar
+function play(v,o,btn){if(!ensureAC())return;AC.resume&&AC.resume();if(!BUF)astat.textContent='Cargando piano…';
+ const key=`${v}_${o}`;if(playing===key){stopAll();return}stopAll();playing=key;
+ if(btn){btn.dataset.label=btn.textContent;btn.setAttribute('aria-pressed','true');btn.textContent='■ Detener'}
+ loadPiano().then(()=>{if(playing!==key)return;
+  const L=MODES.find(m=>m[2]===o)[0],st=STEPS.slice(ROT[L]).concat(STEPS.slice(0,ROT[L]));
+  const root=53+((pcOf(nameOf(v))-5+12)%12),up=[root];st.forEach(n=>up.push(up[up.length-1]+n));
+  const seq=[...up.map((m,i)=>[m,i]),...up.slice(0,7).reverse().map((m,i)=>[m,6-i])];
+  const t0=AC.currentTime+.08,dt=tempo;
+  const boxes=[...document.querySelectorAll(`.nn[data-k="${key}"]`)];
+  seq.forEach(([m,i],j)=>{const t=t0+j*dt;note(m,t,dt*.95);
+   timers.push(setTimeout(()=>boxes.forEach(b=>{b.querySelectorAll('i.on').forEach(x=>x.classList.remove('on'));b.querySelector(`i[data-i="${i}"]`)?.classList.add('on')}),(t-AC.currentTime)*1000))});
+  const tc=t0+seq.length*dt+dt*.4,triad=L==='JONIO'||L==='EOLIO';
+  if(triad){[up[0],up[2],up[4],up[7]].forEach(m=>note(m,tc,dt*4,.55));
+   timers.push(setTimeout(()=>boxes.forEach(b=>{b.querySelectorAll('i').forEach(x=>x.classList.toggle('on',[0,2,4,7].includes(+x.dataset.i)))}),(tc-AC.currentTime)*1000))}
+  timers.push(setTimeout(stopAll,((triad?tc+dt*4:tc)+.5-AC.currentTime)*1000))}).catch(()=>{stopAll()})}
+document.getElementById('rows').addEventListener('click',e=>{const b=e.target.closest('.play');if(b)play(+b.dataset.v,+b.dataset.o,b)});
+// precarga silenciosa para que el primer toque suene de inmediato
+loadPiano().catch(()=>{});
+// ---- toques sobre el mandala: ventana (tónica, enarmónica, relativa menor) y nombres de modo ----
+const tonV=n=>{const t=TON.find(x=>x[0]===n);return t?t[1]:null};
+function svgPt(e){const p=svgEl.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svgEl.getScreenCTM().inverse());return[q.x,q.y]}
+function hitAt(e){const hm=e.target.closest&&e.target.closest('[data-mode]');const pos=((cur%12)+12)%12;
+ if(hm){const o=+hm.dataset.mode,sp=TON.map(t=>t[1]).filter(v=>((v%12)+12)%12===pos),real=sp.filter(v=>Math.abs(v+o)<=7);
+  const v=real.length?real.sort((a,b)=>Math.abs(a+o)-Math.abs(b+o))[0]:cur;return{v,o,fx:null}}
+ const[x,y]=svgPt(e),r=Math.hypot(x,y);let rel=Math.atan2(x,-y)*180/Math.PI-pos*30;rel=((rel+540)%360)-180;
+ if(Math.abs(rel)>15||r>RMAJ||r<3)return null;const k=pos,A=k*30;
+ if(r>=RMIN){const nM=MAJ[k].includes('|')?MAJ[k].split('|'):ENH[k]?[MAJ[k],ENH[k]]:[MAJ[k]],RS=(RMIN+RMAJ)/2;
+  const i=nM.length===1||r>=RS?0:1,band=nM.length===1?[RMIN,RMAJ]:i?[RMIN,RS]:[RS,RMAJ];return{v:tonV(nM[i]),o:0,fx:[...band,A]}}
+ const nm=MIN[k].split('|'),i=nm.length===1||r>=22?0:1,band=nm.length===1?[0,RMIN]:i?[0,22]:[22,RMIN];
+ return{v:tonV(nm[i].replace('m','')),o:-3,fx:[...band,A]}}
+function flash(fx){if(!fx)return;const[r1,r2,A]=fx;document.getElementById('fx').innerHTML=`<path d="${sector(r1,r2,A-15,A+15)}" fill="#fff"/>`}
+svgEl.addEventListener('pointermove',e=>{if(drag)return;disc.style.cursor=hitAt(e)?'pointer':''});
+const relbtn=document.getElementById('relbtn');relbtn.addEventListener('click',()=>play(cur+3,-3,relbtn));
+select(0,false);
+}
+</script>
+</body>
+</html>
