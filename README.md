@@ -4,6 +4,10 @@
 
 ▶ **Vista previa (úsalo en el navegador):** https://victorcaces.github.io/mandala-modal/
 
+[![Captura de Mandala modal: círculo de quintas con disco de modos y panel de tónicas](captura.jpg)](https://victorcaces.github.io/mandala-modal/)
+
+*Haz clic en la imagen para abrir la herramienta.*
+
 **Autor:** Víctor Caces Riquelme · victorcaces@gmail.com
 **Versión:** 2.0 (10-12-2026)
 
