@@ -8,7 +8,7 @@
 
 *Haz clic en la imagen para abrir la herramienta.*
 
-**Autor:** Víctor Caces Riquelme · victorcaces@gmail.com
+**Autor:** Víctor Caces Riquelme · victorcaces@gmail.com · Licenciado en Ciencias y Artes Musicales, PUCV (Chile)
 **Versión:** 2.0 (10-12-2026)
 
 ## Qué es
