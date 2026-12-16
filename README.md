@@ -10,6 +10,7 @@
 
 **Autor:** Víctor Caces Riquelme · victorcaces@gmail.com · Licenciado en Ciencias y Artes Musicales, PUCV (Chile)
 **Versión:** 2.0 (10-12-2026)
+**Desarrollo:** con asistencia de Claude (Anthropic) en la programación.
 
 ## Qué es
 
@@ -55,6 +56,6 @@ Puedes ver y usar la herramienta en línea, e imprimir la versión para recortar
 
 ## Material de terceros
 
-- **Muestras de piano** (`piano/*.mp3`): Salamander Grand Piano V3, de Alexander Holm, licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Las muestras fueron recortadas y convertidas a mono. Siguen bajo su licencia original, no bajo la reserva de derechos de arriba.
-- **Tipografía:** Libre Franklin, cargada desde Google Fonts (SIL Open Font License).
-- **Colores:** aproximación al patrón promedio descrito por Itoh, K. et al. (2017), *Scientific Reports*, https://www.nature.com/articles/s41598-017-18150-y
+- **Muestras de piano** (`piano/*.mp3`): [Salamander Grand Piano V3](https://sfzinstruments.github.io/pianos/salamander), de Alexander Holm, licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Las muestras fueron recortadas y convertidas a mono. Siguen bajo su licencia original, no bajo la reserva de derechos de arriba.
+- **Tipografía:** Libre Franklin (Impallari Type), cargada desde Google Fonts, licencia SIL Open Font License.
+- **Colores:** aproximación al patrón promedio de sinestesia de clase de altura descrito por Itoh, K. et al. (2017), *Scientific Reports*, https://doi.org/10.1038/s41598-017-18150-y. El estudio no publica valores numéricos; los tonos de color son una interpretación de diseño.
